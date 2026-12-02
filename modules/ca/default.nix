@@ -37,7 +37,7 @@ in
       default = true;
       description = ''
         Trust the dure network intermediate system-wide. Its critical name
-        constraints limit dns issuance to .n, .i, .x, and .z.
+        constraint limits dns issuance to .n.
       '';
     };
   };
