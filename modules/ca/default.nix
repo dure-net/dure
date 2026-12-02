@@ -9,7 +9,7 @@ in
       readOnly = true;
       default = builtins.readFile ./root-ca.crt;
       defaultText = "root-ca.crt";
-      description = "dure root ca certificate.";
+      description = "name-constrained dure root ca certificate.";
     };
     intermediateCA = lib.mkOption {
       type = lib.types.str;
@@ -26,18 +26,19 @@ in
     };
     trustRoot = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = true;
       description = ''
-        Trust the dure root ca system-wide. This permits certificates for any
-        domain, so leave it disabled unless unrestricted dure trust is needed.
+        Trust the dure root ca system-wide. Its critical name constraint limits
+        dns issuance to .n.
       '';
     };
     trustIntermediate = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = ''
-        Trust the dure network intermediate system-wide. Its critical name
-        constraint limits dns issuance to .n.
+        Trust the dure network intermediate system-wide, so that clients verify
+        servers that still send the intermediate signed by the previous root.
+        Its critical name constraint limits dns issuance to .n.
       '';
     };
   };

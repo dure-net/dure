@@ -136,6 +136,26 @@
           );
         in
         {
+          ca =
+            pkgs.runCommand "dure-ca"
+              {
+                nativeBuildInputs = [ pkgs.openssl ];
+              }
+              ''
+                root=${./modules/ca/root-ca.crt}
+                intermediate=${./modules/ca/intermediate-ca.crt}
+                for cert in "$root" "$intermediate"; do
+                  constraints=$(openssl x509 -in "$cert" -noout -ext nameConstraints)
+                  if [ "$(printf '%s\n' "$constraints" | sed -n 's/^ *//; 2,$p')" != "$(printf 'Permitted:\nDNS:n')" ]; then
+                    printf '%s must permit only DNS .n names:\n%s\n' "$cert" "$constraints"
+                    exit 1
+                  fi
+                  printf '%s\n' "$constraints" | grep -q "critical"
+                done
+                openssl verify -CAfile "$root" "$root"
+                openssl verify -CAfile "$root" "$intermediate"
+                touch $out
+              '';
           eval = pkgs.runCommand "dure-eval" { } ''
             ${builtins.deepSeq data "true"}
             touch $out
