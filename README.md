@@ -109,17 +109,19 @@ Static host entries keep `.n` names resolvable while tincd starts or restarts.
 
 ## Dure CA
 
-Dure publishes the dure root and name-constrained network intermediate
-certificates through `nixosModules.ca` and `darwinModules.ca`. The intermediate
-is trusted by default and can issue DNS certificates only for `.n` names. The
-unrestricted root is not trusted by default. Members request certificates from
+Dure publishes the dure root and network intermediate certificates through
+`nixosModules.ca` and `darwinModules.ca`, and both are trusted by default. Each
+carries a critical name constraint, so neither can sign DNS certificates for
+names outside `.n`. The root key stays offline and only signs the
+intermediate, whose key runs the CA. OpenSSL clients such as fluent-bit accept
+a chain only when it ends at a self-signed certificate, so trusting the
+intermediate alone is not enough. Members request certificates from
 `config.dure.ca.acmeURL`, `https://ca.n/acme/acme/directory`. `ca.n` is a Naru
 alias of the host that runs the CA, so the generated host entries resolve it.
 
 ```nix
 {
   imports = [ dure.nixosModules.ca ];
-  dure.ca.trustIntermediate = true;
 }
 ```
 
